@@ -18,3 +18,12 @@ require() {
     command -v "$cmd" >/dev/null || { fail "$cmd not installed"; exit 1; }
   done
 }
+
+# grep_no_errors <description> <output>: fail if output contains the string ERROR
+# at the start of a line.
+grep_no_errors() {
+  local errors
+  errors=$(grep '^ERROR' <<< "$2")
+  [ -z "$errors" ] || echo "$errors"
+  check "$1" test -z "$errors"
+}

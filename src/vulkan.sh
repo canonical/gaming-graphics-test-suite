@@ -7,6 +7,7 @@ if ! out=$(vulkaninfo --summary 2>&1); then
   echo "$out"; fail "vulkaninfo --summary"; exit 1
 fi
 mapfile -t devices < <(grep -oP 'deviceName\s*=\s*\K.*' <<< "$out")
+grep_no_errors "no Vulkan loader errors (vulkaninfo)" "$out"
 check "Vulkan device(s) found: ${#devices[@]}" test "${#devices[@]}" -gt 0
 for d in "${devices[@]}"; do echo "  - $d"; done
 
@@ -20,6 +21,7 @@ run_vkcube() { # $1 = wsi (xcb|wayland)
   out=$(vkcube --c 100 --wsi "$1" 2>&1); rc=$?
   [ "$rc" -eq 0 ] || echo "$out"
   check "vkcube runs ($1)" test "$rc" -eq 0
+  grep_no_errors "no Vulkan loader errors (vkcube $1)" "$out"
 }
 
 if [ -n "$DISPLAY" ]; then
