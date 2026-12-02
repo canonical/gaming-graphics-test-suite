@@ -7,7 +7,7 @@ log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 
 rc=0
-for t in icd.sh vulkan.sh gl.sh; do
+for t in icd.sh vulkan.sh gl.sh abi.sh; do
   echo "== $t"
   ./"$t" | tee -a "$log"
   [ "${PIPESTATUS[0]}" -eq 0 ] || rc=1
