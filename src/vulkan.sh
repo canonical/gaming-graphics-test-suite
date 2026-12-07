@@ -18,11 +18,13 @@ for d in "${devices[@]}"; do echo "  - $d"; done
 # This doesn't test the actual pixels being rendered (so it wouldn't catch
 # something like a completely black screen). It just ensures that vkcube
 # exits with the right return code.
-run_vkcube() { # $1 = wsi (xcb|wayland)
+# $1 = wsi (xcb|wayland)
+# $2 = WSI_FLAG_AVAILABLE
+run_vkcube() {
   require vkcube
-  # Checks to see if the "--wsi" option is valid
-  # if invalid, runs the separate binary
   if [ "$2" == "false" ]; then
+    # re-check vkcube-wayland as a redundancy
+    require vkcube-wayland
     if [ "$1" == "xcb" ]; then
       out=$(vkcube --c 100 2>&1)
       rc=$?
@@ -39,20 +41,23 @@ run_vkcube() { # $1 = wsi (xcb|wayland)
   grep_no_errors "no Vulkan loader errors (vkcube $1)" "$out"
 }
 
-USE_WSI=true
+WSI_FLAG_AVAILABLE=true
+
+# Check to see if the "--wsi" option is valid
+# by checking for the existence of the vkcube-wayland binary
 
 if [ -n "$(command -v vkcube-wayland)" ]; then
-  USE_WSI=false
+  WSI_FLAG_AVAILABLE=false
 fi
 
 if [ -n "$DISPLAY" ]; then
-  run_vkcube xcb $USE_WSI
+  run_vkcube xcb $WSI_FLAG_AVAILABLE
 else
   skip "vkcube x11 (no DISPLAY)"
 fi
 
 if [ -n "$WAYLAND_DISPLAY" ]; then
-  run_vkcube wayland $USE_WSI
+  run_vkcube wayland $WSI_FLAG_AVAILABLE
 else
   skip "vkcube wayland (no WAYLAND_DISPLAY)"
 fi
